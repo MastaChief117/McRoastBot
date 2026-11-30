@@ -34,6 +34,8 @@ public final class ChatListener implements Listener {
         String setName(String name);
 
         String status();
+
+        void saveOptOuts();
     }
 
     private final BotConfig cfg;
@@ -75,9 +77,11 @@ public final class ChatListener implements Listener {
             if (!cooldowns.tryAcquire("event:mention", cfg.eventCooldownMs)) {
                 return;
             }
-            Observation ob = ObserveGatherer.basic(p);
-            dispatcher.roast(p.getUniqueId(), p.getName(), EventType.MENTION,
-                    p.getName() + " said: " + plain, ob.toCompact(), cfg.milkCooldownMs);
+            org.bukkit.Bukkit.getScheduler().runTask(dispatcher.chat().plugin(), () -> {
+                Observation ob = ObserveGatherer.basic(p);
+                dispatcher.roast(p.getUniqueId(), p.getName(), EventType.MENTION,
+                        p.getName() + " said: " + plain, ob.toCompact(), cfg.milkCooldownMs);
+            });
         }
     }
 
@@ -88,6 +92,7 @@ public final class ChatListener implements Listener {
             case "!optout" -> {
                 // /optout real command also exists; this alias works on Bedrock too.
                 boolean out = optOuts.toggle(p.getUniqueId());
+                admin.saveOptOuts();
                 p.sendMessage(out ? "McRoastBot will leave you alone."
                         : "McRoastBot is back to roasting you.");
             }

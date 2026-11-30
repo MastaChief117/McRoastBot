@@ -32,7 +32,8 @@ public final class WorldListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onWorldChange(PlayerChangedWorldEvent event) {
-        check(event.getPlayer());
+        Player p = event.getPlayer();
+        check(p, p.getWorld(), p.getLocation());
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -43,18 +44,18 @@ public final class WorldListener implements Listener {
         if (event.getTo().getWorld().equals(event.getFrom().getWorld())) {
             return; // Same-world teleport: not a dimension/biome entry.
         }
-        check(event.getPlayer());
+        check(event.getPlayer(), event.getTo().getWorld(), event.getTo());
     }
 
-    private void check(Player p) {
+    private void check(Player p, World targetWorld, org.bukkit.Location targetLoc) {
         if (optOuts.isOptedOut(p.getUniqueId())) {
             return;
         }
         World.Environment env;
         String biome;
         try {
-            env = p.getWorld().getEnvironment();
-            biome = p.getLocation().getBlock().getBiome().name().toLowerCase(Locale.ROOT);
+            env = targetWorld.getEnvironment();
+            biome = targetLoc.getBlock().getBiome().name().toLowerCase(Locale.ROOT);
         } catch (Exception e) {
             return;
         }

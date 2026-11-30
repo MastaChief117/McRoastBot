@@ -46,12 +46,14 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class McRoastBotPlugin extends JavaPlugin {
     private BotConfig cfg;
     private KeyStore keys;
-    private final Map<String, AiProvider> providers = new LinkedHashMap<>();
+    private final Map<String, AiProvider> providers = java.util.Collections.synchronizedMap(new LinkedHashMap<>());
     private RotationMode rotationMode = RotationMode.ROUND_ROBIN;
     private String botName = "RoastBot";
     private final PromptBuilder.OptOuts optOuts = new PromptBuilder.OptOuts();
     private final RoastDiary diary = new RoastDiary(10);
+    private ChatDispatcher chat;
     private RoastDispatcher dispatcher;
+    private AiGateway gateway;
     private ChatListener chatListener;
 
     @Override
@@ -78,13 +80,13 @@ public class McRoastBotPlugin extends JavaPlugin {
         String systemTemplate = loadSystemPrompt();
 
         Map<String, String> models = new LinkedHashMap<>(cfg.providerModels);
-        AiGateway gateway = new AiGateway(keys, providers, models, cfg.model,
+        gateway = new AiGateway(keys, providers, models, cfg.model,
                 cfg.temperature, cfg.maxTokens, cfg.keyMaxAttempts, rotationMode,
                 cfg.preferredOrder, cfg.httpTimeoutSeconds);
         ResponseValidator validator =
                 new ResponseValidator(cfg.maxChars, 0.8, cfg.blockedPatterns);
         CooldownManager cooldowns = new CooldownManager();
-        ChatDispatcher chat = new ChatDispatcher(this, botName);
+        chat = new ChatDispatcher(this, botName);
         dispatcher = new RoastDispatcher(chat, gateway, diary, validator,
                 cooldowns, systemTemplate, botName, cfg.perPlayerCooldownMs,
                 cfg.globalCooldownMs, cfg.httpTimeoutSeconds);
@@ -181,6 +183,9 @@ public class McRoastBotPlugin extends JavaPlugin {
                     return "Usage: !keyrotation <ROUND_ROBIN|FAILOVER_PREFERRED|status>";
                 }
                 rotationMode = m;
+                if (gateway != null) {
+                    gateway.setRotationMode(m);
+                }
                 return "Key rotation: " + m;
             }
 
@@ -201,12 +206,20 @@ public class McRoastBotPlugin extends JavaPlugin {
                 botName = name;
                 saveBotFile();
                 chatListener.setBotName(name);
+                if (chat != null) {
+                    chat.setBotName(name);
+                }
                 return "Bot name is now @" + name;
             }
 
             @Override
             public String status() {
                 return maskedStatus();
+            }
+
+            @Override
+            public void saveOptOuts() {
+                saveOptOutFile();
             }
         };
     }

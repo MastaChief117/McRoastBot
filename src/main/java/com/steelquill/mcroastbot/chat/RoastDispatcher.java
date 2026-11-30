@@ -21,7 +21,7 @@ public final class RoastDispatcher {
     private final ResponseValidator validator;
     private final CooldownManager cooldowns;
     private final String systemTemplate;
-    private final String botName;
+    private volatile String botName;
     private final long perPlayerCooldownMs;
     private final long globalCooldownMs;
     private final int timeoutSeconds;
@@ -40,6 +40,14 @@ public final class RoastDispatcher {
         this.perPlayerCooldownMs = perPlayerCooldownMs;
         this.globalCooldownMs = globalCooldownMs;
         this.timeoutSeconds = timeoutSeconds;
+    }
+
+    public String botName() {
+        return botName;
+    }
+
+    public ChatDispatcher chat() {
+        return chat;
     }
 
     /**
@@ -76,7 +84,7 @@ public final class RoastDispatcher {
             return;
         }
         List<String> recent = diary.recent(playerId);
-        String system = PromptBuilder.system(systemTemplate, botName);
+        String system = PromptBuilder.system(systemTemplate, chat.botName());
         String user = PromptBuilder.userBlock(type, detail, observationCompact, recent);
         Bukkit.getScheduler().runTaskAsynchronously(chat.plugin(), () -> {
             AiGateway.CompletionResult r = gateway.complete(system, user, timeoutSeconds);
@@ -86,9 +94,7 @@ public final class RoastDispatcher {
             }
             ResponseValidator.Result v = validator.validate(r.text(), recent, type.allCaps());
             if (!v.ok()) {
-                if (!v.reason().startsWith("silent:")) {
-                    chat.plugin().getLogger().info("McRoastBot discarded AI reply: " + v.reason());
-                }
+                chat.plugin().getLogger().info("McRoastBot discarded AI reply (" + type.name() + "): " + v.reason());
                 return;
             }
             diary.add(playerId, v.text());

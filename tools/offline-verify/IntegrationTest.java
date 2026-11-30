@@ -488,6 +488,9 @@ public final class IntegrationTest {
                 public String status() {
                     return "ok";
                 }
+
+                public void saveOptOuts() {
+                }
             };
         }
 

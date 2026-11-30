@@ -14,12 +14,20 @@ public final class ChatDispatcher {
             "hey is that my mum calling? i gtg brb");
 
     private final JavaPlugin plugin;
-    private final String botName;
+    private volatile String botName;
     private final Random random = new Random();
 
     public ChatDispatcher(JavaPlugin plugin, String botName) {
         this.plugin = plugin;
         this.botName = botName;
+    }
+
+    public void setBotName(String botName) {
+        this.botName = botName;
+    }
+
+    public String botName() {
+        return botName;
     }
 
     public void broadcast(String text) {

@@ -11,12 +11,16 @@ public final class CooldownManager {
     }
 
     public boolean tryAcquire(String key, long cooldownMs, long nowMs) {
-        Long prev = last.get(key);
-        if (prev != null && nowMs - prev < cooldownMs) {
-            return false;
-        }
-        last.put(key, nowMs);
-        return true;
+        boolean[] acquired = new boolean[1];
+        last.compute(key, (k, prev) -> {
+            if (prev != null && nowMs - prev < cooldownMs) {
+                acquired[0] = false;
+                return prev;
+            }
+            acquired[0] = true;
+            return nowMs;
+        });
+        return acquired[0];
     }
 
     public long remainingMs(String key, long cooldownMs, long nowMs) {

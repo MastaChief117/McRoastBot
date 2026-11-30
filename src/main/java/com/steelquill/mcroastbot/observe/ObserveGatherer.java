@@ -101,10 +101,10 @@ public final class ObserveGatherer {
     private static void fillInventory(Player p, Observation ob) {
         try {
             ItemStack held = p.getInventory().getItemInMainHand();
-            String m = (held == null) ? "empty_hand"
+            String m = (held == null || held.getType() == Material.AIR) ? "empty_hand"
                     : held.getType().name().toLowerCase(Locale.ROOT);
             ob.held = m;
-            if (m.contains("wooden") || m.contains("stone") || m.equals("empty_hand")) {
+            if (m.contains("wooden") || m.contains("stone") || m.equals("empty_hand") || m.equals("air")) {
                 ob.flags.add("poor_tools");
             }
         } catch (Exception ignored) {

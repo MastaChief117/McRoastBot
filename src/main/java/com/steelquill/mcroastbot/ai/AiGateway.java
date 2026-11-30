@@ -27,7 +27,7 @@ public class AiGateway {
     private final double temperature;
     private final int maxTokens;
     private final int maxAttempts;
-    private final RotationMode mode;
+    private volatile RotationMode mode;
     private final List<String> preferredOrder;
 
     public AiGateway(KeyStore keys, Map<String, AiProvider> providers,
@@ -46,6 +46,14 @@ public class AiGateway {
         this.http = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(Math.max(5, timeoutSeconds)))
                 .build();
+    }
+
+    public void setRotationMode(RotationMode mode) {
+        this.mode = mode;
+    }
+
+    public RotationMode rotationMode() {
+        return this.mode;
     }
 
     public CompletionResult complete(String system, String user, int timeoutSeconds) {
@@ -135,18 +143,17 @@ public class AiGateway {
     }
 
     private List<String> providerOrder() {
-        List<String> base;
         if (mode == RotationMode.FAILOVER_PREFERRED && !preferredOrder.isEmpty()) {
-            base = new ArrayList<>(preferredOrder);
+            List<String> order = new ArrayList<>(preferredOrder);
             for (String id : providers.keySet()) {
-                if (!base.contains(id)) {
-                    base.add(id);
+                if (!order.contains(id)) {
+                    order.add(id);
                 }
             }
-        } else {
-            base = new ArrayList<>(providers.keySet());
+            return order;
         }
-        // Keyless providers (free, no setup) always go first.
+        List<String> base = new ArrayList<>(providers.keySet());
+        // In ROUND_ROBIN mode: keyless providers (free, no setup) go first.
         List<String> keyless = new ArrayList<>();
         List<String> keyed = new ArrayList<>();
         for (String id : base) {

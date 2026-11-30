@@ -36,10 +36,14 @@ public final class ChatPayload {
         if (colon < 0) {
             return null;
         }
-        int q = json.indexOf('"', colon);
-        if (q < 0) {
-            return null;
+        int afterColon = colon + 1;
+        while (afterColon < json.length() && Character.isWhitespace(json.charAt(afterColon))) {
+            afterColon++;
         }
+        if (afterColon >= json.length() || json.charAt(afterColon) != '"') {
+            return null; // e.g. null, boolean, number, or object instead of string
+        }
+        int q = afterColon;
         StringBuilder sb = new StringBuilder();
         for (int i = q + 1; i < json.length(); i++) {
             char c = json.charAt(i);
