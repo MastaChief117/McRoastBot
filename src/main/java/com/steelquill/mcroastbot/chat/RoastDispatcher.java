@@ -8,6 +8,7 @@ import com.steelquill.mcroastbot.core.ResponseValidator;
 import com.steelquill.mcroastbot.core.RoastDiary;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 import org.bukkit.Bukkit;
 
 /**
@@ -83,18 +84,40 @@ public final class RoastDispatcher {
             }
             return;
         }
+        dispatchAsync(playerId, type, detail, observationCompact, null);
+    }
+
+    /**
+     * Direct OP/console trigger: bypasses passive spam cooldowns and reports
+     * failures or silent drops back to the caller while still recording to the diary.
+     */
+    public void roastDirect(UUID playerId, EventType type, String detail,
+                            String observationCompact, Consumer<String> errorOrSilentFeedback) {
+        dispatchAsync(playerId, type, detail, observationCompact, errorOrSilentFeedback);
+    }
+
+    private void dispatchAsync(UUID playerId, EventType type, String detail,
+                               String observationCompact, Consumer<String> feedback) {
         List<String> recent = diary.recent(playerId);
         String system = PromptBuilder.system(systemTemplate, chat.botName());
         String user = PromptBuilder.userBlock(type, detail, observationCompact, recent);
         Bukkit.getScheduler().runTaskAsynchronously(chat.plugin(), () -> {
             AiGateway.CompletionResult r = gateway.complete(system, user, timeoutSeconds);
             if (!r.ok()) {
-                chat.plugin().getLogger().warning("McRoastBot AI failed: " + r.error());
+                String msg = "McRoastBot AI failed: " + r.error();
+                chat.plugin().getLogger().warning(msg);
+                if (feedback != null) {
+                    Bukkit.getScheduler().runTask(chat.plugin(), () -> feedback.accept(msg));
+                }
                 return;
             }
             ResponseValidator.Result v = validator.validate(r.text(), recent, type.allCaps());
             if (!v.ok()) {
-                chat.plugin().getLogger().info("McRoastBot discarded AI reply (" + type.name() + "): " + v.reason());
+                String msg = "McRoastBot discarded AI reply (" + type.name() + "): " + v.reason();
+                chat.plugin().getLogger().info(msg);
+                if (feedback != null) {
+                    Bukkit.getScheduler().runTask(chat.plugin(), () -> feedback.accept(msg));
+                }
                 return;
             }
             diary.add(playerId, v.text());

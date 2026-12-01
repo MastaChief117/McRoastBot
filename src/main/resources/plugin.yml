@@ -17,5 +17,6 @@ commands:
     description: Opt out of McRoastBot roasts.
     usage: /optout
   mroast:
-    description: McRoastBot admin console command.
-    usage: /mroast <status|aitest|live> [event-type]
+    description: McRoastBot admin and console command.
+    aliases: [mroastbot, roastbot]
+    usage: /mroast <status|say|keyadd|apikeyparty|keyrotation|changename|aitest|live> [args]

@@ -27,7 +27,7 @@ event -> detector (cheap, sync) -> threshold? -> cooldowns? -> AI (async)
 gradle build
 ```
 
-The compiled jar will be in `build/libs/mcroastbot-0.1.1.jar`.
+The compiled jar will be in `build/libs/mcroastbot-0.1.2.jar`.
 
 To run the post-build verification suite (unit tests, integration pipeline checks, and simulated server boot tests):
 
@@ -52,13 +52,15 @@ java -cp "$CP" verify.ServerTest
    Floodgate (Bedrock, Phase 2 - untested, see roadmap in spec).
 3. Start once to generate `config.yml`. The bot works with **zero setup**:
    Pollinations (free, keyless) is the default first provider. Optional
-   OP-only upgrades in-game:
-   - `!keyadd nvidia <key>` (also `groq`, `openai`, `gemini`, `deepseek`,
+   OP-only upgrades in-game (or from console via `mroast` / `mroastbot`):
+   - `!keyadd nvidia <key>` / `mroast keyadd nvidia <key>` (also `groq`, `openai`, `gemini`, `deepseek`,
      `together`, `openrouter`, `fireworks`, `mistral`)
-   - `!apikeyparty <base-url> <key>` (KeyParty gateway, OpenAI-compatible)
-   - `!keyrotation status` / `!keyrotation FAILOVER_PREFERRED`
-   - `!changename <name>` - bot replies to `@<name>`
-   - `!aistatus` - masked key counts (full keys are NEVER shown anywhere)
+   - `!apikeyparty <base-url> <key>` / `mroast apikeyparty <base-url> <key>` (KeyParty gateway, OpenAI-compatible)
+   - `!keyrotation status` / `!keyrotation FAILOVER_PREFERRED` (or `mroast keyrotation ...`)
+   - `!changename <name>` / `mroast changename <name>` - bot replies to `@<name>`
+   - `!aistatus` / `mroast status` - masked key counts (full keys are NEVER shown anywhere)
+   - `mroast say <message>` (console / OP) - chat directly with the bot from console
+   - `mroast live [event-type]` / `mroast aitest [event-type]` - live or canned test roasts
 4. Players: `/optout` or `!optout` to be left alone (covers mentions too).
 
 ## Behavior

@@ -95,7 +95,8 @@ public class McRoastBotPlugin extends JavaPlugin {
         KillTracker killTracker = new KillTracker(cfg.windowMs);
         BountyManager bounties = new BountyManager();
 
-        chatListener = new ChatListener(cfg, optOuts, dispatcher, cooldowns, adminActions(), botName);
+        ChatListener.AdminActions admin = adminActions();
+        chatListener = new ChatListener(cfg, optOuts, dispatcher, cooldowns, admin, botName);
         getServer().getPluginManager().registerEvents(chatListener, this);
         getServer().getPluginManager().registerEvents(
                 new CraftListener(cfg, craftCounter, cooldowns, optOuts, dispatcher), this);
@@ -111,8 +112,8 @@ public class McRoastBotPlugin extends JavaPlugin {
         if (getCommand("mroast") != null) {
             getCommand("mroast").setExecutor(new MroastCommand(new MroastCommand.Backend() {
                 @Override
-                public String status() {
-                    return maskedStatus();
+                public ChatListener.AdminActions admin() {
+                    return admin;
                 }
 
                 @Override

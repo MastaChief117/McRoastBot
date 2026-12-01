@@ -252,6 +252,26 @@ public final class ServerTest {
                 "mroast", new String[]{"bogus"});
         check(console.sent.get(console.sent.size() - 1).contains("Usage:"),
                 "console-mroast-usage");
+        plugin.mroastCmd.exec.onCommand(console, new org.bukkit.command.Command(),
+                "mroast", new String[]{"keyrotation", "FAILOVER_PREFERRED"});
+        check(console.sent.get(console.sent.size() - 1).contains("FAILOVER_PREFERRED"),
+                "console-mroast-keyrotation");
+        plugin.mroastCmd.exec.onCommand(console, new org.bukkit.command.Command(),
+                "mroast", new String[]{"changename", "ConsoleBot"});
+        check(console.sent.get(console.sent.size() - 1).contains("@ConsoleBot"),
+                "console-mroast-changename");
+        plugin.mroastCmd.exec.onCommand(console, new org.bukkit.command.Command(),
+                "mroast", new String[]{"aistatus"});
+        check(console.sent.get(console.sent.size() - 1).contains("@ConsoleBot"),
+                "console-mroast-aistatus");
+        plugin.mroastCmd.exec.onCommand(console, new org.bukkit.command.Command(),
+                "mroast", new String[]{"keyrotation", "ROUND_ROBIN"});
+        plugin.mroastCmd.exec.onCommand(console, new org.bukkit.command.Command(),
+                "mroast", new String[]{"changename", "RoastBot"});
+        plugin.mroastCmd.exec.onCommand(console, new org.bukkit.command.Command(),
+                "mroast", new String[]{"say", "hello", "bot"});
+        check(console.sent.stream().anyMatch(s -> s.contains("Sent to bot (console): hello bot")),
+                "console-mroast-say");
 
         // Mention goes through the REAL gateway: offline it fails gracefully
         // with no broadcast; where AI is reachable a real roast may arrive.
