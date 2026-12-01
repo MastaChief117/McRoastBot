@@ -21,20 +21,29 @@ event -> detector (cheap, sync) -> threshold? -> cooldowns? -> AI (async)
 - `listeners/` - craft / kill / dimension / bounty-claim detectors
 - `commands/` - `/optout`
 
-## Build (Lightning AI box - needs network)
+## Build
 
-```
-sudo apt install openjdk-21-jdk
-# Gradle 8.10+ (sdkman or manual install)
+```bash
 gradle build
-# jar -> plugins/McRoastBot-0.1.0.jar
 ```
 
-Check https://papermc.io/downloads/paper first and bump `paperApiVersion` in
-`gradle.properties` to your exact 1.21.x build if needed. This sandbox cannot
-reach Paper's repo, so it was verified offline instead - see
-`tools/offline-verify/README.md` (47/47 self-tests green; risky API signatures
-cross-checked against PaperMC/Paper GitHub source).
+The compiled jar will be in `build/libs/mcroastbot-0.1.1.jar`.
+
+To run the post-build verification suite (unit tests, integration pipeline checks, and simulated server boot tests):
+
+```bash
+mkdir -p tools/offline-verify/lib
+curl -sL -o tools/offline-verify/lib/snakeyaml-2.2.jar \
+  https://repo.maven.apache.org/maven2/org/yaml/snakeyaml/2.2/snakeyaml-2.2.jar
+rm -rf /tmp/mcverify-classes && mkdir -p /tmp/mcverify-classes
+find src/main/java tools/offline-verify -name '*.java' > /tmp/mcsrc.txt
+javac -encoding UTF-8 -cp tools/offline-verify/lib/snakeyaml-2.2.jar \
+  -d /tmp/mcverify-classes @/tmp/mcsrc.txt
+CP=/tmp/mcverify-classes:tools/offline-verify/lib/snakeyaml-2.2.jar
+java -cp "$CP" verify.VerifyMain
+java -cp "$CP" verify.IntegrationTest
+java -cp "$CP" verify.ServerTest
+```
 
 ## Server setup
 

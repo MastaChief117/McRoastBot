@@ -17,10 +17,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Real build against Paper API
+      - name: Build against Paper API
         run: gradle build
 
-      - name: Offline self-tests (unit + integration + server boot)
+      - name: After-build checks (unit + integration + server boot)
         run: |
           mkdir -p tools/offline-verify/lib
           curl -sL -o tools/offline-verify/lib/snakeyaml-2.2.jar \

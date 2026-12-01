@@ -6,7 +6,7 @@
   throws on `getCommand()` for YAML-declared commands there - proven by a
   live 1.21.8 boot); dependency
   `io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT` (see `gradle.properties`).
-- Before building on the Lightning box, check https://papermc.io/downloads/paper
+- Before building, check https://papermc.io/downloads/paper
   for the newest 1.21.x build and bump `paperApiVersion` if needed.
 - Note: you mentioned latest upstream is 26.4. This sandbox cannot reach
   papermc.io to confirm, so 1.21 is the pinned target per your choice. If the
